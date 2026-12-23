@@ -1,0 +1,10 @@
+{
+  "name": "rokuequest-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python -m http.server 8137 --bind 127.0.0.1"
+  }
+}

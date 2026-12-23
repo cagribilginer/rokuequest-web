@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>RokueQuest</title>
+<meta name="claude:search" content="A dark pixel-art dungeon game in Turkish. The player chooses a way through earth, air, water and fire halls on a branching map, searches crates and chests for a hidden rune, guided by a lantern that turns from blue to orange when it is near, dodges knights, archers, bombers, ogres and shamans, and picks powers that fuse into stronger ones. At the end waits a wizard with three acts, whose magic has to be sent back to him. Keyboard and touch controls, with sound. A roguelike like Rogue or Zelda dungeons.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Jersey+15&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="style.css" rel="stylesheet">
+</head>
+<body data-screen="menu">
+<main id="stage">
+  <canvas id="view" aria-label="Oyun alanı"></canvas>
+  <div id="hud"><div id="hearts" role="img"></div><div id="light" title="Kalan ışık"><i></i></div><div id="boss" role="img" hidden><b>Büyücü</b><i></i><i></i><i></i></div><div class="end"><button id="sound">Ses açık</button><button id="stop">Dur</button></div></div>
+  <div id="have"></div><div id="toast" role="status" hidden></div>
+  <div id="title" hidden></div>
+  <section id="panel" hidden></section>
+</main>
+<div id="pad"><div id="stick"><i></i></div><button id="use">Ara</button><button id="dash">Atıl</button></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

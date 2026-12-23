@@ -1,0 +1,106 @@
+:root{color-scheme:dark;--void:#0b0709;--stone:#3a2a2c;--edge:#8f7a68;--bone:#f1e6d2;--dim:#bda9a0;--fire:#ffb14a;--moss:#8fcf4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--bone);font:20px/1.25 "Jersey 15",ui-monospace,monospace;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none}
+#stage{position:relative;width:min(100vw,150vh);width:min(100vw,150dvh);aspect-ratio:3/2;container-type:inline-size}
+canvas{display:block}
+#view{width:100%;height:100%}
+#hud{position:absolute;inset:0 0 auto;display:flex;gap:1.6cqw;align-items:center;padding:1.1cqw 8.4cqw;pointer-events:none}
+#hearts{display:flex;gap:.5cqw}
+#hearts canvas{width:max(20px,3.6cqw);height:auto;image-rendering:pixelated}
+#light{width:24cqw;height:max(9px,1.3cqw);background:#1c1214;border:2px solid var(--edge)}
+#light i{display:block;height:100%;background:linear-gradient(#ffd98a,var(--fire) 45%,#c8602a)}
+#light.low{animation:low .7s steps(2) infinite}
+@keyframes low{50%{border-color:#ff6a5e}}
+#light[hidden],#boss[hidden]{display:none}
+#boss{display:flex;align-items:center;gap:.7cqw;font-size:max(15px,2.3cqw);color:#e0c2ff}
+#boss b{font-weight:400;margin-right:.4cqw}
+#boss i{width:max(18px,4.6cqw);height:max(9px,1.3cqw);background:#a566ff;border:2px solid #4a2f7a;box-shadow:inset 0 -3px #0004;transition:background .3s}
+#boss.open i{background:#ffb14a;border-color:#8a4b2a;animation:beckon 1s infinite}
+#boss i.gone{background:#1c1214;box-shadow:none;animation:none}
+#boss:not([hidden])~.end{margin-left:auto}
+#hud button{white-space:nowrap}
+@media(max-aspect-ratio:1/1){#boss b{display:none}#hud:has(#boss:not([hidden])){gap:1.6cqw;padding-inline:3cqw}#hud:has(#boss:not([hidden])) #hearts canvas{width:max(16px,3.6cqw)}}
+#hud .end{margin-left:auto;display:flex;gap:8px}
+button{font:inherit;color:var(--bone);background:var(--stone);border:2px solid var(--edge);padding:8px 22px;min-height:46px;cursor:pointer;box-shadow:inset 0 -4px #0005}
+button:hover,button:focus-visible{background:#56403d;border-color:var(--fire);outline:0}
+button:active{box-shadow:inset 0 3px #0006}
+#hud button{pointer-events:auto;min-height:32px;padding:2px 10px;font-size:max(16px,2.1cqw);background:#1c1214cc;box-shadow:none}
+#panel{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1.5cqw;text-align:center;padding:16px;background:radial-gradient(ellipse at center,#0b0709e0 25%,#0b070999 60%,#0b070940)}
+#panel[hidden]{display:none}
+h1{margin:0;font:400 clamp(46px,12.5cqw,124px)/.95 "Jacquard 24","Jersey 15",serif;color:var(--bone);text-shadow:0 .5cqw 0 #5a2f1e,0 1cqw 3cqw #ff9d3b66}
+body:not([data-screen=menu]) h1{font-size:clamp(38px,8.5cqw,84px)}
+p{margin:0;max-width:52ch;font-size:clamp(18px,2.9cqw,28px)}
+.keys{color:var(--dim);font-size:clamp(16px,2.4cqw,23px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:.6cqw}
+.row button{font-size:clamp(20px,3cqw,30px)}
+#have{position:absolute;left:8.6cqw;bottom:.9cqw;display:flex;gap:.6cqw}
+#have canvas{width:max(18px,3.9cqw);height:auto;image-rendering:pixelated;background:#1c1214d9;border:1px solid #6b5a4d;padding:1px}
+#have .fused,.owned .fused canvas{border:2px solid var(--fire);background:#4a2415}
+#have .spent{filter:grayscale(1);opacity:.45}
+body:not([data-screen=""]) #toast{display:none}
+#toast{position:absolute;left:50%;top:6.6cqw;transform:translateX(-50%);display:flex;align-items:center;gap:1.4cqw;width:max-content;max-width:70cqw;padding:.8cqw 1.8cqw;background:#150d10ee;border:2px solid var(--edge);font-size:clamp(16px,2.4cqw,24px);line-height:1.15;pointer-events:none;animation:rise .25s ease-out}
+#toast[hidden]{display:none}
+#stage:has(#boss:not([hidden])) #toast{top:auto;bottom:1cqw}
+body[data-screen=won] #panel{background:radial-gradient(ellipse at center,#2b1d0cf2 20%,#1a1009e0 65%,#0b0709c0)}
+body[data-screen=won] h1{color:#ffe7ad;text-shadow:0 .5cqw 0 #6a3d16,0 1cqw 4cqw #ffc75aaa}
+#toast b{display:block;color:var(--fire);font-weight:400;font-size:1.15em}
+#toast.fused{border-color:var(--fire);background:#2b160fee}
+#toast canvas{width:max(32px,6cqw);height:auto;image-rendering:pixelated;flex:none}
+@keyframes rise{from{opacity:0;translate:0 -8px}}
+.cards{display:flex;gap:1.6cqw;justify-content:center;align-items:stretch;width:86cqw}
+.cards button{flex:1 1 0;max-width:27cqw;display:flex;flex-direction:column;align-items:center;gap:.6cqw;padding:1.6cqw 1.3cqw;background:#241719f2;font-size:clamp(14px,2.2cqw,22px);line-height:1.12;transition:translate .12s}
+.cards button:hover,.cards button:focus-visible{translate:0 -.6cqw;background:#38262a}
+.cards button>canvas{width:9.5cqw;height:auto;image-rendering:pixelated}
+.cards b{font-weight:400;font-size:1.35em;color:#fff3dc}
+.cards .fuses{border-color:var(--fire);box-shadow:0 0 2.4cqw #ff9d3b55,inset 0 -4px #0005}
+.fusion{display:flex;align-items:center;gap:.8cqw;margin-top:auto;padding:.7cqw .8cqw;width:100%;font-style:normal;text-align:left;background:#4a2415;font-size:.88em}
+.fusion canvas{width:max(24px,4.4cqw);height:auto;image-rendering:pixelated;flex:none}
+.fusion i{font-style:normal;color:#e6cdb4}.fusion strong{display:block;font-weight:400;color:var(--fire);font-size:1.15em}
+.owned{touch-action:pan-y;display:grid;grid-template-columns:1fr 1fr;gap:.7cqw 2cqw;max-width:84cqw;max-height:44cqw;overflow:auto;text-align:left;font-size:clamp(13px,1.9cqw,19px);line-height:1.1}
+.owned div{display:flex;gap:1cqw;align-items:center;color:var(--dim)}
+.owned canvas{width:max(20px,3.8cqw);height:auto;image-rendering:pixelated;flex:none;border:1px solid #6b5a4d}
+.owned b{display:block;font-weight:400;color:var(--bone)}
+.map{position:relative;width:84cqw;aspect-ratio:640/210}
+.map>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.map button{position:absolute;transform:translate(-50%,-50%);width:7.6cqw;height:7.6cqw;min-height:0;padding:.7cqw;background:#1d1315;border:2px solid #5a4a40;box-shadow:none;opacity:1;cursor:default}
+.map button canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.map button:disabled>canvas:first-child{filter:saturate(.45) brightness(.72)}
+.map [data-kind=wizard]{border-color:#8f6ad0;background:#22163a;width:9cqw;height:9cqw}.map [data-kind=wizard]:disabled>canvas:first-child{filter:none}
+.map .done{border-color:var(--fire);background:#3a2016}.map .done:disabled>canvas:first-child{filter:none}
+.map .here{box-shadow:0 0 0 3px #ffb14a55}
+.map .open{border-color:var(--bone);cursor:pointer;animation:beckon 1.2s ease-in-out infinite}
+.map .open:hover,.map .lit{border-color:var(--fire);background:#56403d;box-shadow:0 0 2.4cqw #ff9d3baa}
+.map .extra{position:absolute;right:-1.3cqw;top:-1.3cqw;width:3.8cqw!important;height:3.8cqw!important;filter:none}
+@keyframes beckon{50%{box-shadow:0 0 0 .5cqw #f1e6d233}}
+.ways button{padding:1cqw 1.2cqw;display:grid;grid-template-columns:7cqw 1fr;column-gap:1.2cqw;text-align:left;align-content:start;align-items:start}
+.ways button>canvas{width:7cqw;grid-row:1/3}
+.ways .fusion{grid-column:1/3;margin-top:.5cqw}
+.fusion.spring strong{color:#ff9aa2}
+body[data-screen=map] #panel,body[data-screen=pick] #panel{background:#0b0709d9;gap:1.1cqw}
+#title{position:absolute;inset:36% 0 auto;text-align:center;pointer-events:none;animation:title 2.4s ease-out both;text-shadow:0 0 1cqw #000,0 .4cqw 0 #3a2016}
+#title[hidden]{display:none}
+#stage:has(#boss:not([hidden])) #title{top:56%}
+#title b{display:block;font:400 clamp(34px,8cqw,80px)/1 "Jacquard 24","Jersey 15",serif}
+#title span{font-size:clamp(17px,2.8cqw,27px);color:#e6d5bd}
+@keyframes title{0%{opacity:0;translate:0 1cqw}15%,65%{opacity:1;translate:0}100%{opacity:0}}
+body:not([data-screen=""]) #title{display:none}
+#pad{display:none}
+@media(pointer:coarse){
+#pad{display:block}.keys{display:none}body:not([data-screen=""]) #pad{display:none}
+#stick,#pad button{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));border-radius:50%;opacity:.8}
+#stick{left:18px;width:124px;height:124px;border:2px solid var(--edge);background:#3a2a2c80}
+#stick i{position:absolute;left:37px;top:37px;width:46px;height:46px;border-radius:50%;background:var(--edge)}
+#pad button{width:78px;height:78px;padding:0}
+#pad #dash{right:18px}#pad #use{right:108px}}
+/* Sideways there is a free strip on both sides of the hall: keep the controls inside it */
+@media(pointer:coarse) and (orientation:landscape){#stick{left:max(4px,env(safe-area-inset-left));width:112px;height:112px}#stick i{left:31px;top:31px}#pad #dash,#pad #use{right:max(14px,env(safe-area-inset-right))}#pad #use{bottom:112px}}
+/* Sideways phone: the screens may use the empty strips beside the hall */
+@media(max-height:430px) and (min-aspect-ratio:1/1){#panel{inset:0 calc((100cqw - 100vw)/2);padding:6px;gap:6px!important}body[data-screen=map] h1{font-size:30px}.map{width:min(76cqw,150vh)}
+.cards{width:min(calc(100vw - 20px),132cqw)}.cards button{max-width:44cqw}.ways button{font-size:14px;padding:6px 10px;grid-template-columns:36px 1fr}.ways button>canvas{width:36px}.ways .fusion{margin-top:3px;padding:3px 6px}}
+/* Upright phone: the screens may use the whole height, and a card becomes a row */
+@media(max-aspect-ratio:1/1){#panel{inset:auto 0;top:50%;height:100vh;height:100dvh;transform:translateY(-50%);background:#0b0709e0}
+.cards{flex-direction:column;width:92cqw;gap:10px}.cards button{max-width:none;flex:none;display:grid;grid-template-columns:64px 1fr;column-gap:12px;text-align:left;align-items:start;padding:10px;font-size:17px}.cards button>canvas{width:64px;grid-row:1/4}.fusion{margin-top:6px;grid-column:2}.fusion canvas{width:28px}
+.cards.ways button{grid-template-columns:52px 1fr}.cards.ways button>canvas{width:52px}.ways .fusion{grid-column:2}.map{width:96cqw}.map button{width:11cqw;height:11cqw}.map .extra{width:5.5cqw!important;height:5.5cqw!important}
+.owned{grid-template-columns:1fr;max-height:55vh;gap:8px;font-size:16px}.owned canvas{width:26px}#toast{max-width:92cqw;padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
