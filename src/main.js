@@ -87,7 +87,7 @@ function show(screen) {
   screen.buttons.forEach(([label, action], i) => { const b = document.createElement('button'); b.textContent = tr(label); b.id = 'button' + i; b.onclick = () => { sound.wake(); sound.play('click', { v: .5 }); action(); }; row.append(b); });
   if (screen.keys) el('p', screen.keys, 'keys'); if (screen.focus !== false) row.firstElementChild.focus({ preventScroll: true });
 }
-const menu = () => { mode = 'menu'; show({ name: 'menu', title: 'RokueQuest', lines: ['Rün bu salonda bir yerde saklı. Fenerin yaklaştıkça ısınır.', 'Silahın yok: atıl, kaç, düşmanları birbirine vurdur.', 'En altta büyücü bekliyor.'], buttons: [['Oyuna başla', newGame]], keys: "Yürü: WASD ya da oklar. Ara: E'yi basılı tut. Atıl: Boşluk. Dur: Esc" }); };
+const menu = () => { mode = 'menu'; show({ name: 'menu', title: 'RokueQuest', lines: ['Rün bu salonda bir yerde saklı. Fenerin yaklaştıkça ısınır.', 'Silahın yok: atıl, kaç, düşmanları birbirine vurdur.', 'En altta büyücü bekliyor.'], buttons: [['Oyuna başla', newGame], ...(wide ? [['Tam ekran', fill]] : [])], keys: "Yürü: WASD ya da oklar. Ara: E'yi basılı tut. Atıl: Boşluk. Dur: Esc" }); homeHint(); };
 function pause(on) {
   if (on && mode === 'play') { mode = 'pause'; show({ name: 'pause', title: 'Durdu', buttons: [['Devam et', () => pause(false)], ['Baştan başla', newGame]] }); listPowers(); }
   else if (!on && mode === 'pause') { mode = 'play'; show(null); }
@@ -116,6 +116,20 @@ function hud() {
   const l = $('light'); l.firstElementChild.style.width = world.light * 100 + '%'; l.hidden = !!world.boss; const b = $('boss'), me = world.boss?.me; b.hidden = !me || me.state === 'gone'; if (me) { const left = me.state === 'dying' ? 0 : me.hp; b.className = world.boss.open ? 'open' : ''; b.setAttribute('aria-label', tr('Büyücü, {0} can', left)); [...b.querySelectorAll('i')].forEach((p, i) => p.classList.toggle('gone', i >= left)); } l.classList.toggle('low', world.light < .25 && !world.hall.rune.opened);
 }
 
+/** A phone is always played on its side. Held upright, or with the rotation locked, the game itself lies down. */
+const touch = matchMedia('(pointer: coarse)'), alone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+function layout() {
+  const w = innerWidth, h = innerHeight, flat = touch.matches && Math.min(w, h) < 520, turned = flat && h > w, { classList, style } = document.body, long = Math.max(w, h), short = Math.min(w, h);
+  classList.toggle('flat', flat); classList.toggle('turned', turned); classList.toggle('tall', !flat && h >= w); input.turned = turned; style.setProperty('--w', long + 'px'); style.setProperty('--h', short + 'px'); if (flat) painter.fit(long, short); else if (painter.flat) painter.fit();
+}
+/** Android can hide its bars from a button. An iPhone cannot, there the game has to be on the home screen. */
+const apple = /iPhone|iPod/.test(navigator.userAgent), wide = document.fullscreenEnabled && touch.matches && !alone && !apple, onPhone = apple && !alone && window.top === window;
+const fill = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => {}); };
+const kept = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: k => { try { localStorage.setItem(k, '1'); } catch { /* private window */ } } };
+function homeHint() {
+  if (!onPhone || kept.get('rokuequest-home')) return; const p = document.createElement('p'), b = document.createElement('button'); p.id = 'home'; p.append(tr('Tam ekran için Paylaş, sonra Ana Ekrana Ekle')); b.textContent = '✕'; b.setAttribute('aria-label', tr('Kapat')); b.onclick = () => { kept.set('rokuequest-home'); p.remove(); }; p.append(b); $('panel').append(p);
+}
+
 let last = 0;
 function step(dt) {
   if (mode !== 'pause') {
@@ -133,9 +147,11 @@ function step(dt) {
 function loop(now) { const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (!window.game.manual) step(dt); requestAnimationFrame(loop); }
 
 $('sound').onclick = e => { sound.wake(); toggleSound(); e.currentTarget.blur(); }; tellPage(); soundWord();
+// A list that is longer than the screen: on a turned page the finger has to be followed by hand
+{ let at = null; const panel = $('panel'); panel.addEventListener('pointerdown', e => { const list = input.turned && e.target.closest('.owned'); at = list ? { list, x: e.clientX } : null; }); panel.addEventListener('pointermove', e => { if (at) { at.list.scrollTop += e.clientX - at.x; at.x = e.clientX; } }); for (const end of ['pointerup', 'pointercancel']) panel.addEventListener(end, () => { at = null; }); }
 $('stop').onclick = e => { e.currentTarget.blur(); pause(mode === 'play'); };
 try {
-  await loadArt(); painter = new Painter($('view'), matchMedia('(prefers-reduced-motion: reduce)').matches); painter.sheet = tiles; painter.whiteSheet = white;
+  await loadArt(); painter = new Painter($('view'), matchMedia('(prefers-reduced-motion: reduce)').matches); painter.sheet = tiles; painter.whiteSheet = white; layout(); addEventListener('resize', layout);
   // For tests: lets a script look inside and move the clock itself
   window.game = { manual: false, step, sound, input, start, get world() { return world; }, set world(w) { world = w; }, get painter() { return painter; }, get mode() { return mode; }, get run() { return run; }, pick, chart, enter, newGame };
   start({}); $('title').hidden = true; world.foes = []; menu(); requestAnimationFrame(loop);

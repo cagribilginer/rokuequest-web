@@ -33,7 +33,7 @@ export class Sound {
       case 'dash': this.play('dash', { v: .7, x }); break;
       case 'ping': this.play('ping', { v: .1 + .3 * e.heat, rate: .6 + .7 * e.heat, vary: 0 }); break;
       case 'rustle': this.play('rustle', { v: .6, x }); break;
-      case 'open': if (e.thing.kind === 'chest') { this.play('latch', { v: .5, x }); this.play('chest', { v: .6, x, after: .05 }); } else this.play({ crate: 'wood', flask: 'glass', skull: 'bone' }[e.thing.kind], { v: .9, x }); break;
+      case 'open': if (e.thing.kind === 'chest') { this.play('latch', { v: .5, x }); this.play('chest', { v: .6, x, after: .05 }); } else if (e.thing.kind === 'pillar') this.play('wood', { v: .7, x, rate: .55 }); else this.play({ crate: 'wood', flask: 'glass', skull: 'bone' }[e.thing.kind], { v: .9, x }); break;
       case 'heal': this.play('heal', { v: .8, x }); break;
       case 'mimic': this.play('bite', { v: 1, x }); break;
       case 'rune': this.play('rune', { v: 1, x }); [0, 4, 7, 12].forEach((n, i) => this.play('ping', { v: .4, rate: 2 ** (n / 12), vary: 0, after: .15 + i * .13 })); this.play('relight', { v: .5, after: .1 }); break;

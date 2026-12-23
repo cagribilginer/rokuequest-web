@@ -6,7 +6,8 @@ import { BOSS } from './drawboss.js';
 import { tr } from './text.js';
 import { Light, throwsShadow } from './light.js';
 
-export const VW = 288, VH = 192, SCALE = 4;
+/** The size of the picture in game pixels. On a phone it takes the shape of the screen, see fit(). */
+export let VW = 288, VH = 192; export const SCALE = 4;
 // Where the hall starts on the canvas: LEFT and TOP on its own picture, OX and OY on the screen once the camera has moved
 const LEFT = 24, TOP = 46; let OX = LEFT, OY = TOP;
 const COLD = [105, 150, 255], WARM = [255, 146, 70];
@@ -24,9 +25,14 @@ const LOOK = {
 
 export class Painter {
   constructor(canvas, calm) {
-    canvas.width = VW * SCALE; canvas.height = VH * SCALE; this.g = canvas.getContext('2d'); this.calm = calm; this.light = new Light(VW, VH);
+    this.canvas = canvas; this.g = canvas.getContext('2d'); this.calm = calm; this.fit();
     this.back = document.createElement('canvas');  this.front = document.createElement('canvas'); this.cam = null;
     this.clock = 0; this.reset(); this.motes = Array.from({ length: 34 }, () => ({ x: rnd(0, VW), y: rnd(20, VH), s: rnd(2, 7), p: rnd(0, 6) }));
+  }
+  /** Without a size: the usual picture. With the size of a phone on its side: the hall fills the height and rock fills the sides. */
+  fit(w = 0, h = 0) {
+    VW = 288; VH = 192; this.flat = w > h; if (this.flat) { VW = Math.max(288, Math.round(172 * w / h)); VH = Math.round(VW * h / w); }
+    this.canvas.width = VW * SCALE; this.canvas.height = VH * SCALE; this.light = new Light(VW, VH); this.cam = null; if (this.hall) this.paintRock(this.hall);
   }
   reset() { this.cam = null; this.gusts = []; this.bits = []; this.words = []; this.fallen = []; this.rays = null; this.rings = []; this.falls = []; this.shake = 0; this.flash = 0; this.beat = 9; this.pingHeat = 0; this.age = 0; this.doorAge = 0; this.hurl = null; this.clang = 0; }
 
@@ -56,7 +62,14 @@ export class Painter {
     this.cracks = []; const walk = (x, y, a, n) => { for (let i = 0; i < n; i++) { a += r.between(-.7, .7); x += Math.cos(a); y += Math.sin(a) * .8; if (x < 3 || y < 5 || x > W * T - 4 || y > H * T - 7) return; const u = Math.round(x), v = Math.round(y); if (hall.solid[v >> 4]?.[u >> 4]) return; g.fillStyle = '#120707'; g.fillRect(u - 1, v - 1, 3, 3); this.cracks.push([u, v, r.next()]); if (n > 14 && r.next() < .06) walk(x, y, a + r.pick([-1, 1]), 8); } };
     if (kind === 'fire') for (let i = 0; i < 11; i++) walk(r.between(10, W * T - 10), r.between(12, H * T - 14), r.between(0, 6.3), r.int(20, 42));
     for (const v of hall.vents) { const x = v.x * T, y = v.y * T; g.fillStyle = '#0c0506'; g.fillRect(x + 1, y + 1, 14, 14); g.fillStyle = '#4a2a26'; for (let i = 0; i < 4; i++) g.fillRect(x + 2 + i * 3.4, y + 2, 1.8, 12); g.fillRect(x + 1, y + 7, 14, 1.6); g.strokeStyle = '#6b3b32'; g.lineWidth = 1; g.strokeRect(x + 1.5, y + 1.5, 13, 13); }
-    g.restore(); f.restore();
+    g.restore(); f.restore(); this.hall = hall; this.paintRock(hall);
+  }
+  /** The rock around the hall, for screens that are wider than the hall */
+  paintRock({ W, H, seed }) {
+    this.rock = null; if (!this.flat) return; const c = this.rock = document.createElement('canvas'), r = makeRandom(seed), x0 = -Math.ceil(Math.max(32, (VW - W * T) / 2 + 16) / T) * T, y0 = -5 * T, w = c.width = W * T - 2 * x0, h = c.height = H * T + 9 * T, g = c.getContext('2d'); this.rockAt = [x0, y0];
+    for (let y = 0; y < h; y += T) for (let x = 0; x < w; x += T) put(g, TILE[r.next() < .07 ? 'wall_hole_' + r.int(1, 2) : 'wall_mid'], x, y, this.stone);
+    g.fillStyle = '#0b07092e'; g.fillRect(0, 0, w, h); g.translate(-x0, -y0); for (const [x, d] of [[-5, -1], [W * T + 5, 1]]) { const k = g.createLinearGradient(x, 0, x + d * 14, 0); k.addColorStop(0, '#000000b0'); k.addColorStop(1, '#00000000'); g.fillStyle = k; g.fillRect(d > 0 ? x : x - 14, y0, 14, h); }
+    g.clearRect(-5, -22, W * T + 10, H * T + 41);
   }
   /** A copy of the tiles in the colour of a hall */
   tinted(colour, strength, veil, thick) {
@@ -76,7 +89,7 @@ export class Painter {
       case 'step': if (e.wet) { this.burst(e.x, e.y, ['#9fe6ee', '#dffcff'], 4, 22, 8); break; } this.bits.push({ x: e.x, y: e.y, z: 0, vx: rnd(-6, 6), vy: 0, vz: 8, life: .3, s: 1.4, c: '#6b5a55' }); break;
       case 'dash': this.burst(e.x, e.y, dust, 9, 34, 7); break;
       case 'ping': this.beat = 0; this.pingHeat = e.heat; break;
-      case 'open': this.burst(e.x, e.y + 3, { crate: wood, skull: bone, flask: glass, chest: ['#ffc95e', '#8c7a70'] }[e.thing.kind], e.thing.kind === 'chest' ? 6 : 20, 55, 26); break;
+      case 'open': this.burst(e.x, e.y + 3, { crate: wood, skull: bone, flask: glass, chest: ['#ffc95e', '#8c7a70'], pillar: ['#8c7a70', '#5e4f4b', '#b8a596'] }[e.thing.kind], e.thing.kind === 'chest' ? 6 : 20, 55, 26); break;
       case 'empty': this.say(e.x, e.y, e.light ? 'Boş, ışık azaldı' : 'Boş', '#c3aaa8'); break;
       case 'heal': this.say(e.x, e.y, '+1 can', '#ff9aa2'); break;
       case 'mimic': this.say(e.x, e.y, 'Sandık ısırdı!', '#ff9aa2'); this.shake = 4; break;
@@ -128,7 +141,7 @@ export class Painter {
   draw(w) {
     const { g, clock } = this, { hall, hero } = w, { W, H, doorX } = hall, j = this.calm ? 0 : this.shake; this.aimCamera(hall, hero, w.boss?.me); let vents = [];
     g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#0b0709'; g.fillRect(0, 0, VW, VH);
-    g.translate(rnd(-j, j) * .5, rnd(-j, j) * .5); g.drawImage(this.back, OX - LEFT, OY - TOP); this.drawDoor(w);
+    g.translate(rnd(-j, j) * .5, rnd(-j, j) * .5); g.drawImage(this.back, OX - LEFT, OY - TOP); if (this.rock) g.drawImage(this.rock, OX + this.rockAt[0], OY + this.rockAt[1]); this.drawDoor(w);
     g.save(); g.translate(OX, OY); if (w.boss) this.drawBossFloor(w); if (hall.kind === 'air' || w.boss?.act === 2) this.drawPits(hall); if (w.elements.has('water')) this.drawWater(w); if (hall.kind === 'fire') for (const [x, y, k] of this.cracks) { g.fillStyle = Math.sin(clock * 2 + k * 6) > .2 ? '#ffc76a' : '#ff8a3a'; g.fillRect(x, y, 1, 1); } if (hall.kind === 'fire') this.drawVents(w, list => vents = list);
     for (const s of w.spawns) { const k = 1 - s.t / TIMES.spawn; g.strokeStyle = '#b06bff'; g.lineWidth = 1; for (const n of [1, .6]) { g.beginPath(); g.ellipse(s.x, s.y - 1, 9 * k * n, 4.5 * k * n, 0, 0, 7); g.stroke(); } }
     for (const f of this.falls) { const k = 1 - f.t / .6; g.save(); g.translate(f.x, f.y - 4 + (1 - k) * 9); g.rotate((1 - k) * 2.2 * f.face); g.scale(k, k); g.globalAlpha = Math.min(1, k * 2); g.drawImage(this.sheet, ...f.s, -f.s[2] / 2, -f.s[3] * .7, f.s[2], f.s[3]); g.restore(); }
@@ -146,7 +159,7 @@ export class Painter {
   /** Follows the hero through halls that are bigger than the screen, a little ahead of the way they go */
   aimCamera(hall, hero, boss = null) { // The wizard pulls the picture a little towards himself
     if (boss && boss.state !== 'gone') hero = { x: hero.x + (boss.x - hero.x) * .28, y: hero.y + (boss.y - 20 - hero.y) * .4, face: 0 };
-    const w = this.back.width - VW, h = this.back.height - VH, x = clamp(LEFT + hero.x + hero.face * 10 - VW / 2, 0, w), y = clamp(TOP + hero.y - 8 - VH * .56, 0, h);
+    const w = this.back.width - VW, h = this.back.height - VH, x = w < 0 ? w / 2 : clamp(LEFT + hero.x + hero.face * 10 - VW / 2, 0, w), y = h < 0 ? h / 2 : clamp(TOP + hero.y - 8 - VH * .56, 0, h);
     if (!this.cam) this.cam = { x, y, at: this.clock }; const k = 1 - Math.exp(-5 * clamp(this.clock - this.cam.at, 0, .1)); this.cam.x += (x - this.cam.x) * k; this.cam.y += (y - this.cam.y) * k; this.cam.at = this.clock;
     OX = LEFT - Math.round(this.cam.x * SCALE) / SCALE; OY = TOP - Math.round(this.cam.y * SCALE) / SCALE;
   }
@@ -195,7 +208,9 @@ export class Painter {
       case 'basin': { const c = w.hall.kind === 'fire' ? 'red' : 'blue'; put(g, TILE['wall_fountain_top_2'], t.x * T, -32, this.stone); put(g, frame('wall_fountain_mid_' + c, clock, 7), t.x * T, -16); put(g, frame('wall_fountain_basin_' + c, clock, 7), t.x * T, 0);
         if (w.hall.spring && !t.opened) for (let i = 0; i < 5; i++) { const k = (clock * .7 + i / 5) % 1; g.globalAlpha = 1 - k; g.fillStyle = i % 2 ? '#ff9aa2' : '#fff0f1'; g.fillRect(x - 6 + (i * 7) % 13 + Math.sin(clock * 3 + i) * 1.5, 8 - k * 26, 1.6, 1.6); } g.globalAlpha = 1; } return;
       // The foot ends 12 px above the bottom of the picture, so the picture hangs lower to stand inside its tile
-      case 'pillar': this.shade(x, y - 1, 9); put(g, TILE.column, t.x * T, y - 37, this.stone); return;
+      case 'pillar': this.shade(x, y - 1, 9); put(g, TILE.column, t.x * T + dx, y - 37, this.stone);
+        // A loose stone is gone from a pillar that has been searched
+        if (t.opened) { g.fillStyle = '#5e4f4b'; g.fillRect(x - 4, y - 18, 8, 9); g.fillStyle = '#0c0608'; g.fillRect(x - 3, y - 17, 6, 7); if (t === w.hall.rune) { g.fillStyle = '#8fcf4a'; g.fillRect(x - 2, y - 13, 4, 3); } } return;
       case 'crate': this.shade(x, y, 8); stand(g, TILE.crate, x + dx, y); return;
       case 'skull': stand(g, TILE.skull, x + dx, y); return;
       case 'flask': this.shade(x, y - 2, 4); stand(g, TILE['flask_big_' + ['red', 'blue', 'green', 'yellow'][t.look]], x + dx, y); return;

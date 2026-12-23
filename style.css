@@ -20,7 +20,6 @@ canvas{display:block}
 #boss i.gone{background:#1c1214;box-shadow:none;animation:none}
 #boss:not([hidden])~.end{margin-left:auto}
 #hud button{white-space:nowrap}
-@media(max-aspect-ratio:1/1){#boss b{display:none}#hud:has(#boss:not([hidden])){gap:1.6cqw;padding-inline:3cqw}#hud:has(#boss:not([hidden])) #hearts canvas{width:max(16px,3.6cqw)}}
 #hud .end{margin-left:auto;display:flex;gap:8px}
 button{font:inherit;color:var(--bone);background:var(--stone);border:2px solid var(--edge);padding:8px 22px;min-height:46px;cursor:pointer;box-shadow:inset 0 -4px #0005}
 button:hover,button:focus-visible{background:#56403d;border-color:var(--fire);outline:0}
@@ -95,12 +94,49 @@ body:not([data-screen=""]) #title{display:none}
 #pad #dash{right:18px}#pad #use{right:108px}}
 /* Sideways there is a free strip on both sides of the hall: keep the controls inside it */
 @media(pointer:coarse) and (orientation:landscape){#stick{left:max(4px,env(safe-area-inset-left));width:112px;height:112px}#stick i{left:31px;top:31px}#pad #dash,#pad #use{right:max(14px,env(safe-area-inset-right))}#pad #use{bottom:112px}}
-/* Sideways phone: the screens may use the empty strips beside the hall */
-@media(max-height:430px) and (min-aspect-ratio:1/1){#panel{inset:0 calc((100cqw - 100vw)/2);padding:6px;gap:6px!important}body[data-screen=map] h1{font-size:30px}.map{width:min(76cqw,150vh)}
-.cards{width:min(calc(100vw - 20px),132cqw)}.cards button{max-width:44cqw}.ways button{font-size:14px;padding:6px 10px;grid-template-columns:36px 1fr}.ways button>canvas{width:36px}.ways .fusion{margin-top:3px;padding:3px 6px}}
-/* Upright phone: the screens may use the whole height, and a card becomes a row */
-@media(max-aspect-ratio:1/1){#panel{inset:auto 0;top:50%;height:100vh;height:100dvh;transform:translateY(-50%);background:#0b0709e0}
-.cards{flex-direction:column;width:92cqw;gap:10px}.cards button{max-width:none;flex:none;display:grid;grid-template-columns:64px 1fr;column-gap:12px;text-align:left;align-items:start;padding:10px;font-size:17px}.cards button>canvas{width:64px;grid-row:1/4}.fusion{margin-top:6px;grid-column:2}.fusion canvas{width:28px}
-.cards.ways button{grid-template-columns:52px 1fr}.cards.ways button>canvas{width:52px}.ways .fusion{grid-column:2}.map{width:96cqw}.map button{width:11cqw;height:11cqw}.map .extra{width:5.5cqw!important;height:5.5cqw!important}
-.owned{grid-template-columns:1fr;max-height:55vh;gap:8px;font-size:16px}.owned canvas{width:26px}#toast{max-width:92cqw;padding:6px 10px}}
+/* A phone, always on its side. Hearts and controls stand on the rock beside the hall. */
+body.flat{display:block;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--in:max(16px,calc(var(--l) + 7px));--out:max(14px,calc(var(--r) - 38px))}
+body.turned{--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px)}
+.flat #stage,.flat #pad{position:fixed;left:0;top:0;width:var(--w);height:var(--h);aspect-ratio:auto}
+.turned #stage,.turned #pad{left:var(--h);transform-origin:0 0;transform:rotate(90deg)}
+.flat #pad{pointer-events:none}.flat #pad>*{pointer-events:auto;position:absolute}
+.flat #hud{display:block;inset:0;padding:0}
+.flat #hearts{position:absolute;left:var(--in);top:12px;gap:4px}.flat #hearts canvas{width:24px;filter:drop-shadow(0 0 3px #000)}
+.flat #hearts:has(:nth-child(5)) canvas{width:18px}
+.flat #light{position:absolute;left:var(--in);top:42px;width:84px;height:10px;border-color:#b39c86}
+.flat #boss{position:absolute;left:var(--in);top:42px;gap:4px}.flat #boss b{display:none}.flat #boss i{width:26px;height:10px}
+.flat #hud .end{position:absolute;right:var(--out);top:10px;flex-direction:row-reverse}.flat #hud button{min-height:40px;font-size:16px;padding:2px 9px}
+.flat #have{left:var(--in);top:62px;bottom:auto;width:86px;flex-wrap:wrap;gap:3px}.flat #have canvas{width:24px}.flat:not([data-screen=""]) #have{display:none}
+.flat #toast{left:var(--in);top:62px;transform:none;max-width:156px;font-size:14px;padding:6px 9px;gap:8px}.flat #stage:has(#boss:not([hidden])) #toast{top:62px;bottom:auto}.flat #toast.fused{max-width:190px}.flat #toast canvas{width:30px}
+.flat #stick{left:max(16px,calc(var(--l) - 29px));bottom:22px;width:124px;height:124px;background:#1c1214b0}.flat #stick i{left:37px;top:37px}
+.flat #pad button{width:84px;height:84px;font-size:20px;background:#2a1d1fd0}.flat #pad #dash{right:calc(var(--out) + 4px);bottom:22px}.flat #pad #use{right:calc(var(--out) + 42px);bottom:116px;width:76px;height:76px}
+.flat #panel{padding:6px max(12px,calc(var(--r) - 8px)) 6px max(12px,calc(var(--l) - 8px));gap:7px}
+.flat h1,.flat:not([data-screen=menu]) h1{font-size:46px}.flat[data-screen=menu] h1{font-size:92px}.flat[data-screen=map] h1,.flat[data-screen=pick] h1{font-size:32px}
+.flat p{font-size:19px}.flat .row button{font-size:21px}
+.flat .cards{width:min(calc(var(--w) - 2*max(20px,var(--l),var(--r)) + 16px),740px);gap:10px;margin:0}.flat .cards button{max-width:244px;font-size:15px;padding:8px 10px;gap:4px}.flat .cards button>canvas{width:46px}
+.flat .fusion canvas{width:28px}
+.flat .map{width:min(560px,calc(var(--h)*1.45))}.flat .map button{width:44px;height:44px;padding:4px}.flat .map [data-kind=wizard]{width:52px;height:52px}.flat .map .extra{width:22px!important;height:22px!important;right:-8px;top:-8px}
+.flat .ways button{font-size:14px;padding:6px 10px;grid-template-columns:36px 1fr;column-gap:8px}.flat .ways button>canvas{width:36px}.flat .ways .fusion{margin-top:3px;padding:3px 6px}
+.flat .owned{grid-template-columns:1fr 1fr 1fr;max-width:calc(var(--w) - 140px);max-height:calc(var(--h) - 170px);font-size:14px;gap:7px 16px}.flat .owned canvas{width:24px}.turned .owned{touch-action:none}
+#home{display:flex;align-items:center;gap:10px;font-size:16px!important;color:var(--dim)}#home button{padding:0;width:40px;min-height:40px;background:none;border:0;box-shadow:none;color:inherit}
+/* Upright window: the wizard's hearts */
+body.tall #boss b{display:none}
+body.tall #hud:has(#boss:not([hidden])){gap:1.6cqw;padding-inline:3cqw}
+body.tall #hud:has(#boss:not([hidden])) #hearts canvas{width:max(16px,3.6cqw)}
+/* Upright window: the screens may use the whole height, and a card becomes a row */
+body.tall #panel{inset:auto 0;top:50%;height:100vh;height:100dvh;transform:translateY(-50%);background:#0b0709e0}
+body.tall .cards{flex-direction:column;width:92cqw;gap:10px}
+body.tall .cards button{max-width:none;flex:none;display:grid;grid-template-columns:64px 1fr;column-gap:12px;text-align:left;align-items:start;padding:10px;font-size:17px}
+body.tall .cards button>canvas{width:64px;grid-row:1/4}
+body.tall .fusion{margin-top:6px;grid-column:2}
+body.tall .fusion canvas{width:28px}
+body.tall .cards.ways button{grid-template-columns:52px 1fr}
+body.tall .cards.ways button>canvas{width:52px}
+body.tall .ways .fusion{grid-column:2}
+body.tall .map{width:96cqw}
+body.tall .map button{width:11cqw;height:11cqw}
+body.tall .map .extra{width:5.5cqw!important;height:5.5cqw!important}
+body.tall .owned{grid-template-columns:1fr;max-height:55vh;gap:8px;font-size:16px}
+body.tall .owned canvas{width:26px}
+body.tall #toast{max-width:92cqw;padding:6px 10px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

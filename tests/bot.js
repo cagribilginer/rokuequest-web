@@ -12,9 +12,9 @@ export function play(world, { react = .3, sloppy = 0, limit = 180, dt = 1 / 60, 
     const me = world.hero, { W, H, solid } = hall; let x = 0, y = 0, use = false;
     if (rune !== hall.rune) { rune = hall.rune; notes.length = 0; goal = null; noteAt = 0; } // The wizard hid it again
     if (t >= noteAt) { noteAt = t + .5; notes.push([me.x, me.y, Math.round(steps * world.heat)]); if (sloppy) notes.splice(0, notes.length - 1); } // A person only feels warmer or colder now
-    if (!hall.rune.opened && (!goal || goal.opened || !hall.things.includes(goal) || t >= thinkAt)) {
+    if (!hall.rune.opened && (!goal || goal.opened || !world.hides.includes(goal) || t >= thinkAt)) {
       thinkAt = t + (sloppy ? 2 : .7); let best = 1e9;
-      for (const o of hall.things) if (!o.opened) { const cx = o.x * T + 8, cy = o.y * T + 8; let miss = 0; for (const [nx, ny, l] of notes) miss += Math.abs(level(Math.hypot(cx - nx, cy - ny)) - l); const s = miss / notes.length * (sloppy ? 60 : 400) + Math.hypot(cx - me.x, cy - me.y); if (s < best) { best = s; goal = o; } }
+      for (const o of world.hides) if (!o.opened) { const cx = o.x * T + 8, cy = o.y * T + 8; let miss = 0; for (const [nx, ny, l] of notes) miss += Math.abs(level(Math.hypot(cx - nx, cy - ny)) - l); const s = miss / notes.length * (sloppy ? 60 : 400) + Math.hypot(cx - me.x, cy - me.y); if (s < best) { best = s; goal = o; } }
     }
     let danger = null;
     for (const f of world.foes) { const d = Math.hypot(f.x - me.x, f.y - me.y), hot = f.kind === 'ogre' ? (f.state === 'wind' && f.t < .5) || (f.state === 'charge' && d < 60 && (me.x - f.x) * f.dx + (me.y - f.y) * f.dy > 0) : (f.state === 'wind' && d < 46) || (f.kind === 'archer' && f.state === 'aim' && f.t < .25); if (hot) { if (!noticed.has(f)) noticed.set(f, luck.next() < sloppy ? 1e9 : t); if (t - noticed.get(f) >= react) danger = f; } else noticed.delete(f); }

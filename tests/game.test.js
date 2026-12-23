@@ -13,7 +13,7 @@ const idle = { x: 0, y: 0, use: false }, run = (w, seconds, input = idle) => { f
 test('2000 halls can be walked and searched, and hide a rune', () => {
   for (let seed = 1; seed <= 2000; seed++) {
     const h = makeHall(makeRandom(seed));
-    assert.ok(connected(h.solid, h.W, h.H), `hall ${seed}`); assert.ok(h.rune && !h.rune.mimic && h.things.includes(h.rune));
+    assert.ok(connected(h.solid, h.W, h.H), `hall ${seed}`); assert.ok(h.rune && !h.rune.mimic && [...h.things, ...h.pillars].includes(h.rune));
     assert.ok(h.things.length >= 8, `hall ${seed} has only ${h.things.length} things`); assert.ok(!h.solid[h.start.y][h.start.x] && !h.solid[0][h.doorX]);
   }
 });
@@ -173,6 +173,12 @@ test('a bot can beat the wizard, most of the time with powers', () => {
   let won = 0; for (let s = 1; s <= 14; s++) { const r = duel(s, { react: .3 }); assert.notEqual(r.state, 'play', 'never ends'); won += r.state === 'left'; } console.log(`wizard: ${won}/14 duels won`); assert.ok(won >= 11);
 });
 
+test('a pillar can be searched, holds the rune now and then, and never falls', () => {
+  const inside = Array.from({ length: 400 }, (_, i) => makeHall(makeRandom(i + 1))).filter(h => h.rune.kind === 'pillar').length; assert.ok(inside > 40 && inside < 200, `${inside} of 400 in a pillar`);
+  const w = new World(5), [p] = w.hall.pillars, look = () => { Object.assign(w.hero, { x: p.x * 16 - 6, y: p.y * 16 + 12, dx: 1, dy: 0 }); w.foes = []; w.nextSpawn = 99; run(w, 1.6, { ...idle, use: true }); };
+  w.hall.rune = w.hall.things.find(t => t.kind === 'chest'); look(); assert.ok(p.opened); assert.equal(w.hall.solid[p.y][p.x], p); assert.equal(w.rising || 0, 0);
+  p.opened = false; w.hall.rune = p; w.explode({ x: p.x * 16 + 8, y: p.y * 16 + 8 }); assert.ok(!p.opened, 'a bomb does not open it'); w.state = 'play'; w.hero.hp = 3; w.bombs = []; look(); assert.ok(p.opened); run(w, 6); assert.ok(w.open);
+});
 test('pillars stand in even rows beside the way to the door and hide nothing', () => {
   const check = (h, name) => {
     const mid = (h.W - 1) / 2, rows = [...new Set(h.pillars.map(p => p.y))], lines = [...new Set(h.pillars.map(p => Math.abs(p.x - mid)))];

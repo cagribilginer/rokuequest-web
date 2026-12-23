@@ -19,6 +19,8 @@ The game speaks Turkish and English.
 | Water | The tide rises. Water slows everybody and puts out bombs and fire |
 | Fire | Vents glow, then burn whoever stands on them |
 
+The rune hides in a crate, a chest, a skull, a flask or a pillar. An empty pillar costs no light.
+
 A crowded hall gives two powers instead of one. A healing spring gives two lives, but no power.
 
 ## The wizard
@@ -55,7 +57,7 @@ The tests build thousands of halls and maps, check every hall, enemy and power, 
 
 ## Controls
 
-Move: WASD or arrows. Search: hold E. Dash: Space. Pause: Esc. Sound: M. On a phone the controls appear on the screen.
+Move: WASD or arrows. Search: hold E. Dash: Space. Pause: Esc. Sound: M. On a phone the controls appear on the screen and the game is always played sideways, even when the rotation of the screen is locked. For a full screen on an iPhone, open it in Safari and add it to the home screen. Android has a button for it in the menu.
 
 ## Code
 

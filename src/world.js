@@ -10,7 +10,7 @@ const KINDS = {
   bomber: { hp: 1, speed: 34 }, ogre: { hp: 3, speed: 24 }, shaman: { hp: 1, speed: 26 },
   wizard: { hp: 3, speed: 0 }, shade: { hp: 1, speed: 0 },
 };
-export const TIMES = { search: .6, aim: .92, lock: .26, wind: .55, lunge: .2, dash: .17, reload: .75, spawn: .9, runeRise: 1.1, open: 3.4, lift: .55, fly: .55, fuse: .85, heave: .85, charge: 1.1, cast: .95 };
+export const TIMES = { search: .6, pillar: .4, aim: .92, lock: .26, wind: .55, lunge: .2, dash: .17, reload: .75, spawn: .9, runeRise: 1.1, open: 3.4, lift: .55, fly: .55, fuse: .85, heave: .85, charge: 1.1, cast: .95 };
 export const BLAST = 27;
 /** Seconds of each beat of the halls. Everything warns before it hurts. */
 export const BEAT = { calm: 5.5, warnWind: 1, wind: 1.7, low: 7, warnTide: 1.2, high: 4, turn: .6, vents: 4.4, warnVent: .85, burn: .95 };
@@ -52,6 +52,8 @@ export class World {
   emit(type, data = {}) { this.events.push({ type, ...data }); }
 
   // ---------- space ----------
+  /** Everything the rune can hide in. The wizard hides it only in the things he brings himself. */
+  get hides() { const { things, pillars } = this.hall; return this.boss ? things : [...things, ...pillars]; }
   centre(t) { return { x: t.x * T + 8, y: t.y * T + 8 }; }
   tileOf(e) { return { x: clamp(Math.floor(e.x / T), 0, this.hall.W - 1), y: clamp(Math.floor((e.y - 3) / T), 0, this.hall.H - 1) }; }
   at(x, y) { const { W, H, solid } = this.hall; return x < 0 || y < 0 || x >= W * T || y >= H * T ? 'wall' : solid[Math.floor(y / T)][Math.floor(x / T)]; }
@@ -138,10 +140,10 @@ export class World {
     this.flow();
     // The thing you face wins over the one that is merely closer
     h.target = null; let best = 99;
-    for (const t of this.hall.spring ? [...this.hall.things, this.hall.fountain] : this.hall.things) if (!t.opened) { const c = this.centre(t), ux = c.x - h.x, uy = c.y - h.y + 4, d = Math.hypot(ux, uy); if (d > 21) continue; const v = d - 7 * (ux * h.dx + uy * h.dy) / (d || 1); if (v < best) { best = v; h.target = t; } }
+    for (const t of this.hall.spring ? [...this.hides, this.hall.fountain] : this.hides) if (!t.opened) { const c = this.centre(t), ux = c.x - h.x, uy = c.y - h.y + 4, d = Math.hypot(ux, uy); if (d > 21) continue; const v = d - 7 * (ux * h.dx + uy * h.dy) / (d || 1); if (v < best) { best = v; h.target = t; } }
     if (use && h.target && h.dash <= 0 && !x && !y) {
       if (!h.search) this.emit('rustle', this.centre(h.target));
-      h.search += dt / TIMES.search * (this.has('hands') ? 2 : 1); if (h.search >= 1) { h.search = 0; this.openThing(h.target); }
+      h.search += dt / (h.target.kind === 'pillar' ? TIMES.pillar : TIMES.search) * (this.has('hands') ? 2 : 1); if (h.search >= 1) { h.search = 0; this.openThing(h.target); }
     } else h.search = 0;
   }
   dash({ x, y }) {
@@ -185,7 +187,7 @@ export class World {
   openThing(t, byForce = false) {
     const c = this.centre(t), { hall, hero } = this; t.opened = true; t.openedAt = this.time;
     if (t === hall.fountain) { hero.hp = Math.min(hero.max, hero.hp + 2); this.emit('drink', c); return; }
-    if (t.kind !== 'chest') { hall.solid[t.y][t.x] = null; hall.things.splice(hall.things.indexOf(t), 1); } // Everything but a chest breaks
+    if (t.kind !== 'chest' && t.kind !== 'pillar') { hall.solid[t.y][t.x] = null; hall.things.splice(hall.things.indexOf(t), 1); } // Everything but a chest and a pillar breaks
     this.emit('open', { ...c, thing: t, rune: t === hall.rune });
     if (!byForce && this.has('shock')) this.wave(c);
     if (t === hall.rune && this.boss) { this.boss.found(c); return; }
@@ -193,7 +195,7 @@ export class World {
     if (t.mimic) { hall.solid[t.y][t.x] = null; hall.things.splice(hall.things.indexOf(t), 1); const f = this.makeFoe('mimic', { x: c.x, y: c.y + 5 }); f.state = 'rest'; f.t = .6; this.foes.push(f); this.emit('mimic', c); return; }
     if (!byForce && hero.hp < hero.max && this.random.next() < .14) { hero.hp++; this.emit('heal', c); return; }
     if (byForce || hall.rune.opened || this.boss) { if (this.boss && !byForce) this.emit('empty', { ...c, light: 0 }); return; }
-    if (this.has('sense')) this.emit('empty', { ...c, light: 0 }); else { this.light = Math.max(0, this.light - .05); this.emit('empty', { ...c, light: .05 }); }
+    if (this.has('sense') || t.kind === 'pillar') this.emit('empty', { ...c, light: 0 }); else { this.light = Math.max(0, this.light - .05); this.emit('empty', { ...c, light: .05 }); }
   }
   wave(c) {
     const hot = this.has('blast'); this.emit(hot ? 'blast' : 'shock', c); if (hot) this.ring(c.x, c.y + 4, 19, 8);

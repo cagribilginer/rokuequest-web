@@ -8,7 +8,7 @@ export const SIZE = { earth: [15, 8], air: [19, 9], water: [17, 10], fire: [17, 
 /** Pillars line the way from the entrance to the door: the rows they stand in, and how far from the side walls that line may be.
  *  A pillar is three tiles tall, so rows are at least three apart and the first one leaves the wall and the fountain free. */
 const PILLARS = { earth: { rows: [3, 6], from: [4, 5] }, air: { rows: [5], from: [5, 6] }, water: { rows: [3, 7], from: [4, 5] }, fire: { rows: [3, 7], from: [4, 5] }, wizard: { rows: [3, 7], from: [3, 3] } };
-const colonnade = (kind, W, random) => { const { rows, from } = PILLARS[kind], x = random.int(...from); return rows.flatMap(y => [x, W - 1 - x].map(px => ({ kind: 'pillar', x: px, y }))); };
+const colonnade = (kind, W, random) => { const { rows, from } = PILLARS[kind], x = random.int(...from); return rows.flatMap(y => [x, W - 1 - x].map(px => ({ kind: 'pillar', x: px, y, opened: false }))); };
 /** Tiles a pillar hides from view */
 export const hidden = (pillars, x, y) => pillars.some(p => p.x === x && y < p.y && y >= p.y - 2);
 /** Those, and the ones at its sides: nothing to search is put there */
@@ -55,7 +55,8 @@ export function makeHall(random, round = 0, { kind = 'earth', spring = false } =
   place('chest', 3 + (round > 0) + (round > 2), (x, y) => !beside('chest')(x, y)); place('skull', 2 + (big > 30), () => true); place('flask', 2 + (big > 40), () => true);
 
   const hall = { kind, W, H, pit, pool, hot, vents, spring, solid, things, pillars, torches, fountain, goo, doorX, start, rune: null, seed: random.int(1, 1e9) };
-  const far = things.filter(t => Math.hypot(t.x - start.x, t.y - start.y) > 4.5); hall.rune = random.pick(far.length ? far : things);
+  // The rune may hide in a pillar too, as in the original game
+  const all = [...things, ...pillars], far = all.filter(t => Math.hypot(t.x - start.x, t.y - start.y) > (t.kind === 'pillar' ? 3.5 : 4.5)); hall.rune = random.pick(far.length ? far : all);
   // One chest bites. It shivers now and then, a careful player notices.
   const chests = things.filter(t => t.kind === 'chest' && t !== hall.rune); for (let i = 0; i < (round > 2 ? 2 : 1) && chests.length; i++) chests.splice(random.int(0, chests.length - 1), 1)[0].mimic = true;
   return hall;

@@ -13,6 +13,7 @@ export const EN = {
   'Silahın yok: atıl, kaç, düşmanları birbirine vurdur.': 'You have no weapon: dash, dodge, make your enemies hit each other.',
   'En altta büyücü bekliyor.': 'The wizard waits at the bottom.',
   'Oyuna başla': 'Start', "Yürü: WASD ya da oklar. Ara: E'yi basılı tut. Atıl: Boşluk. Dur: Esc": 'Move: WASD or arrows. Search: hold E. Dash: Space. Pause: Esc',
+  'Tam ekran': 'Full screen', 'Tam ekran için Paylaş, sonra Ana Ekrana Ekle': 'For full screen: Share, then Add to Home Screen', 'Kapat': 'Close',
   'Durdu': 'Paused', 'Devam et': 'Resume', 'Baştan başla': 'Start over', 'Yeniden dene': 'Try again', 'Büyücüyü yeniden dene': 'Face the wizard again',
   'Bir güç seç': 'Choose a power', 'Kalabalığı atlattın, iki güç senin.': 'You survived the crowd. Two powers are yours.',
   '{0} salon geçtin. Bir canın geri geldi.': n => `${n} hall${s(n)} cleared. One heart came back.`, '{0} tuşlarıyla da seçebilirsin': 'Keys {0} work too',
