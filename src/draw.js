@@ -194,7 +194,8 @@ export class Painter {
       case 'torch': { const lit = w.light > .02; g.drawImage(this.look.cold ? coldTorch : torch, lit ? Math.floor(clock * 9 + t.x * 3 + t.y) % 8 * 8 : 64, 0, 8, 21, x - 4, y - 21, 8, 21); return; }
       case 'basin': { const c = w.hall.kind === 'fire' ? 'red' : 'blue'; put(g, TILE['wall_fountain_top_2'], t.x * T, -32, this.stone); put(g, frame('wall_fountain_mid_' + c, clock, 7), t.x * T, -16); put(g, frame('wall_fountain_basin_' + c, clock, 7), t.x * T, 0);
         if (w.hall.spring && !t.opened) for (let i = 0; i < 5; i++) { const k = (clock * .7 + i / 5) % 1; g.globalAlpha = 1 - k; g.fillStyle = i % 2 ? '#ff9aa2' : '#fff0f1'; g.fillRect(x - 6 + (i * 7) % 13 + Math.sin(clock * 3 + i) * 1.5, 8 - k * 26, 1.6, 1.6); } g.globalAlpha = 1; } return;
-      case 'pillar': put(g, TILE.column, t.x * T, y - 47, this.stone); return;
+      // The foot ends 12 px above the bottom of the picture, so the picture hangs lower to stand inside its tile
+      case 'pillar': this.shade(x, y - 1, 9); put(g, TILE.column, t.x * T, y - 37, this.stone); return;
       case 'crate': this.shade(x, y, 8); stand(g, TILE.crate, x + dx, y); return;
       case 'skull': stand(g, TILE.skull, x + dx, y); return;
       case 'flask': this.shade(x, y - 2, 4); stand(g, TILE['flask_big_' + ['red', 'blue', 'green', 'yellow'][t.look]], x + dx, y); return;
